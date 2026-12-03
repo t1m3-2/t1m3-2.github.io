@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sileo" />
+  <title>Sileo</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232CC2BE'/%3E%3Cstop offset='100%25' stop-color='%231E8E9E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M256 110L126 185v142l130 75 130-75V185L256 110zm0 38l92 53-92 53-92-53 92-53zm-98 82l82 47v94l-82-47v-94zm196 0v94l-82 47v-94l82-47z' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #000000;
+      --subtext: #8e8e93;
+      --accent: #25b5b2;
+      --accent-bg: rgba(37, 181, 178, 0.14);
+      --border: rgba(60, 60, 67, 0.12);
+      --bar-bg: rgba(249, 249, 249, 0.85);
+      --pill-bg: #e5e5ea;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #ffffff;
+        --subtext: #8e8e93;
+        --accent: #2cc2be;
+        --accent-bg: rgba(44, 194, 190, 0.18);
+        --border: rgba(255, 255, 255, 0.12);
+        --bar-bg: rgba(28, 28, 30, 0.85);
+        --pill-bg: #2c2c2e;
+      }
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 90px);
+    }
+    .header {
+      padding: 8px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2cc2be, #007aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .view {
+      display: none;
+      padding: 0 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .banner-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .banner-scroll::-webkit-scrollbar { display: none; }
+    .banner {
+      min-width: 280px;
+      height: 165px;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .banner.b1 { background: linear-gradient(135deg, #1d976c, #2cc2be); }
+    .banner.b2 { background: linear-gradient(135deg, #4776E6, #8E54E9); }
+    .banner.b3 { background: linear-gradient(135deg, #FF512F, #DD2476); }
+    .banner span {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.85;
+    }
+    .banner h2 {
+      margin: 4px 0 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 22px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-group {
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .pkg-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 0.5px solid var(--border);
+      cursor: pointer;
+    }
+    .pkg-row:last-child { border-bottom: none; }
+    .pkg-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-right: 14px;
+      flex-shrink: 0;
+    }
+    .pkg-info { flex: 1; min-width: 0; }
+    .pkg-name {
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pkg-author {
+      font-size: 13px;
+      color: var(--subtext);
+      margin-top: 2px;
+    }
+    .get-btn {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: none;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .get-btn.queued { background: var(--accent); color: #fff; }
+    .get-btn.installed { background: var(--pill-bg); color: var(--subtext); }
+    .search-box {
+      background: var(--pill-bg);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      width: 100%;
+      outline: none;
+      margin-left: 8px;
+    }
+    .add-source-btn {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .queue-bar {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 62px);
+      left: 16px;
+      right: 16px;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 90;
+    }
+    .queue-bar.visible { display: flex; }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--safe-bottom) + 54px);
+      padding-bottom: var(--safe-bottom);
+      background: var(--bar-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--subtext);
+      font-size: 10px;
+      font-weight: 600;
+      gap: 3px;
+      cursor: pointer;
+      width: 20%;
+    }
+    .tab.active { color: var(--accent); }
+    .tab svg { width: 23px; height: 23px; fill: currentColor; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: flex-end;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      background: var(--bg);
+      width: 100%;
+      height: 88vh;
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .sheet-close {
+      margin-left: auto;
+      background: var(--pill-bg);
+      border: none;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 700;
+    }
+    .terminal {
+      position: fixed;
+      inset: 0;
+      background: #0d0d0f;
+      color: #32d74b;
+      font-family: "SF Mono", Menlo, monospace;
+      padding: calc(var(--safe-top) + 20px) 20px 30px;
+      display: none;
+      flex-direction: column;
+      z-index: 300;
+    }
+    .terminal.open { display: flex; }
+    .term-logs {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .respring-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 id="page-title">Featured</h1>
+    <div class="avatar">SL</div>
+  </div>
+
+  <div id="view-featured" class="view active">
+    <div class="banner-scroll">
+      <div class="banner b1" onclick="openDepiction('cylinder')">
+        <span>Featured Tweak</span>
+        <h2>Cylinder Reborn</h2>
+      </div>
+      <div class="banner b2" onclick="openDepiction('snowboard')">
+        <span>Theming Engine</span>
+        <h2>SnowBoard</h2>
+      </div>
+      <div class="banner b3" onclick="openDepiction('ampere')">
+        <span>System UI</span>
+        <h2>Ampere Battery</h2>
+      </div>
+    </div>
+    <div class="section-title">Popular Packages</div>
+    <div class="card-group" id="featured-list"></div>
+  </div>
+
+  <div id="view-news" class="view">
+    <div class="section-title">Latest Releases</div>
+    <div class="card-group" id="news-list"></div>
+  </div>
+
+  <div id="view-sources" class="view">
+    <div class="section-title">
+      <span>Repositories</span>
+      <button class="add-source-btn" onclick="addRepo()">+ Add</button>
+    </div>
+    <div class="card-group" id="sources-list"></div>
+  </div>
+
+  <div id="view-packages" class="view">
+    <div class="section-title">Installed Tweaks</div>
+    <div class="card-group" id="installed-list"></div>
+  </div>
+
+  <div id="view-search" class="view">
+    <div class="search-box">
+      <span style="color:var(--subtext); font-size:14px;">Search</span>
+      <input type="text" id="search-input" placeholder="Packages, tweaks, themes..." oninput="renderSearch()" />
+    </div>
+    <div class="card-group" id="search-list"></div>
+  </div>
+
+  <div class="queue-bar" id="queue-bar">
+    <div>
+      <strong id="queue-count">1 Package Queued</strong>
+      <div style="font-size: 12px; color: var(--subtext);">Ready to install</div>
+    </div>
+    <button class="get-btn queued" onclick="runInstall()">Confirm</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('featured', 'Featured', this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span>Featured</span>
+    </div>
+    <div class="tab" onclick="switchTab('news', 'News', this)">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      <span>News</span>
+    </div>
+    <div class="tab" onclick="switchTab('sources', 'Sources', this)">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+      <span>Sources</span>
+    </div>
+    <div class="tab" onclick="switchTab('packages', 'Packages', this)">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>Packages</span>
+    </div>
+    <div class="tab" onclick="switchTab('search', 'Search', this)">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span>Search</span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-header">
+        <div class="pkg-icon" id="sheet-icon"></div>
+        <div>
+          <h2 id="sheet-name" style="margin:0; font-size:20px;"></h2>
+          <div id="sheet-author" style="color:var(--subtext); font-size:14px;"></div>
+        </div>
+        <button class="get-btn" id="sheet-btn" style="margin-left:auto;"></button>
+        <button class="sheet-close" onclick="document.getElementById('modal').classList.remove('open')">X</button>
+      </div>
+      <div class="card-group" style="padding:16px; margin-bottom:16px;">
+        <h4 style="margin:0 0 8px;">Description</h4>
+        <p id="sheet-desc" style="margin:0; font-size:14px; line-height:1.5; color:var(--subtext);"></p>
+      </div>
+      <div class="card-group" style="padding:16px;">
+        <div style="display:flex; justify-content:space-between; font-size:14px; padding:6px 0;">
+          <span style="color:var(--subtext)">Version</span>
+          <strong id="sheet-ver">1.4.2</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; padding:6px 0;">
+          <span style="color:var(--subtext)">Compatibility</span>
+          <strong>iOS 15.0 - 18.2</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; padding:6px 0;">
+          <span style="color:var(--subtext)">Architecture</span>
+          <strong>iphoneos-arm64e</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terminal" id="terminal">
+    <div class="term-logs" id="term-logs"></div>
+    <button class="respring-btn" id="respring-btn" onclick="finishInstall()">Restart SpringBoard</button>
+  </div>
+
+  <script>
+    const packages = [
+      { id: 'cylinder', name: 'Cylinder Reborn', author: 'ryannair05', ver: '1.1.2', color: '#2cc2be', icon: 'CY', installed: false, desc: 'Customize your Home Screen page-swipe animations with over 40 smooth 3D effects.' },
+      { id: 'snowboard', name: 'SnowBoard', author: 'SparkDev', ver: '1.5.25', color: '#5856d6', icon: 'SB', installed: true, desc: 'Lightweight and fast theming engine for iOS icons, status bar elements, and system badges.' },
+      { id: 'ampere', name: 'Ampere', author: 'MTAC', ver: '1.1.1', color: '#34c759', icon: 'AM', installed: false, desc: 'Brings the classic iOS 16+ percentage battery indicator style with custom color fills.' },
+      { id: 'filza', name: 'Filza File Manager', author: 'TIGI Software', ver: '4.0.1', color: '#007aff', icon: 'FZ', installed: true, desc: 'Full-featured file manager with root directory browsing, plist editor, and zip support.' },
+      { id: 'atria', name: 'Atria', author: 'ren7995', ver: '1.4.1', color: '#ff9500', icon: 'AT', installed: false, desc: 'Dynamic Home Screen layout editor with per-page icon rows, columns, and inset controls.' },
+      { id: 'choicy', name: 'Choicy', author: 'opa334', ver: '1.4.11', color: '#ff2d55', icon: 'CH', installed: false, desc: 'Advanced tweak configurator allowing you to disable tweak injection per application.' }
+    ];
+
+    const repos = [
+      { name: 'Chariz', url: 'https://repo.chariz.com', icon: 'CZ', color: '#5ac8fa' },
+      { name: 'Havoc', url: 'https://havoc.app', icon: 'HV', color: '#ff3b30' },
+      { name: 'ElleKit', url: 'https://ellekit.space', icon: 'EK', color: '#ffcc00' },
+      { name: 'BigBoss', url: 'http://apt.thebigboss.org/repofiles/cydia', icon: 'BB', color: '#8e8e93' }
+    ];
+
+    let queue = new Set();
+
+    function createRow(pkg) {
+      const isQueued = queue.has(pkg.id);
+      const btnText = pkg.installed ? 'INSTALLED' : (isQueued ? 'QUEUED' : 'GET');
+      const btnClass = pkg.installed ? 'get-btn installed' : (isQueued ? 'get-btn queued' : 'get-btn');
+      return '<div class="pkg-row" onclick="openDepiction(\'' + pkg.id + '\')">' +
+        '<div class="pkg-icon" style="background:' + pkg.color + '">' + pkg.icon + '</div>' +
+        '<div class="pkg-info">' +
+          '<div class="pkg-name">' + pkg.name + '</div>' +
+          '<div class="pkg-author">' + pkg.author + ' - v' + pkg.ver + '</div>' +
+        '</div>' +
+        '<button class="' + btnClass + '" onclick="toggleQueue(event, \'' + pkg.id + '\')">' + btnText + '</button>' +
+      '</div>';
+    }
+
+    function renderAll() {
+      document.getElementById('featured-list').innerHTML = packages.map(createRow).join('');
+      document.getElementById('news-list').innerHTML = [...packages].reverse().map(createRow).join('');
+      document.getElementById('installed-list').innerHTML = packages.filter(p => p.installed).map(createRow).join('');
+      document.getElementById('sources-list').innerHTML = repos.map(r =>
+        '<div class="pkg-row">' +
+          '<div class="pkg-icon" style="background:' + r.color + '">' + r.icon + '</div>' +
+          '<div class="pkg-info">' +
+            '<div class="pkg-name">' + r.name + '</div>' +
+            '<div class="pkg-author">' + r.url + '</div>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+      renderSearch();
+      updateQueueBar();
+    }
+
+    function renderSearch() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = packages.filter(p => p.name.toLowerCase().includes(q) || p.author.toLowerCase().includes(q));
+      document.getElementById('search-list').innerHTML = filtered.map(createRow).join('');
+    }
+
+    function toggleQueue(e, id) {
+      e.stopPropagation();
+      const pkg = packages.find(p => p.id === id);
+      if (pkg.installed) return;
+      if (queue.has(id)) queue.delete(id);
+      else queue.add(id);
+      renderAll();
+    }
+
+    function updateQueueBar() {
+      const bar = document.getElementById('queue-bar');
+      if (queue.size > 0) {
+        bar.classList.add('visible');
+        document.getElementById('queue-count').innerText = queue.size + ' Package' + (queue.size > 1 ? 's' : '') + ' Queued';
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    function switchTab(viewId, title, el) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('page-title').innerText = title;
+    }
+
+    function openDepiction(id) {
+      const pkg = packages.find(p => p.id === id);
+      document.getElementById('sheet-icon').style.background = pkg.color;
+      document.getElementById('sheet-icon').innerText = pkg.icon;
+      document.getElementById('sheet-name').innerText = pkg.name;
+      document.getElementById('sheet-author').innerText = pkg.author;
+      document.getElementById('sheet-desc').innerText = pkg.desc;
+      document.getElementById('sheet-ver').innerText = pkg.ver;
+
+      const btn = document.getElementById('sheet-btn');
+      btn.innerText = pkg.installed ? 'INSTALLED' : (queue.has(id) ? 'QUEUED' : 'GET');
+      btn.className = pkg.installed ? 'get-btn installed' : (queue.has(id) ? 'get-btn queued' : 'get-btn');
+      btn.onclick = (e) => {
+        toggleQueue(e, id);
+        openDepiction(id);
+      };
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+    }
+
+    function addRepo() {
+      const url = prompt('Enter APT Repository URL:', 'https://');
+      if (url && url.length > 8) {
+        repos.unshift({ name: url.replace(/^https?:\/\//, '').split('/')[0], url: url, icon: 'RP', color: '#2cc2be' });
+        renderAll();
+      }
+    }
+
+    function runInstall() {
+      const term = document.getElementById('terminal');
+      const logs = document.getElementById('term-logs');
+      const btn = document.getElementById('respring-btn');
+      term.classList.add('open');
+      btn.style.display = 'none';
+      logs.innerText = 'Preparing environment...\n';
+
+      const items = Array.from(queue).map(id => packages.find(p => p.id === id));
+      const steps = [
+        'Reading package lists... Done',
+        'Building dependency tree... Done',
+        ...items.map(i => 'Downloading ' + i.id + '_' + i.ver + '_iphoneos-arm64e.deb...'),
+        ...items.map(i => 'Unpacking ' + i.name + ' (' + i.ver + ')...'),
+        ...items.map(i => 'Setting up ' + i.name + ' (' + i.ver + ')...'),
+        'Triggering uicache...',
+        '\nDone! SpringBoard restart required.'
+      ];
+
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i < steps.length) {
+          logs.innerText += steps[i] + '\n';
+          i++;
+        } else {
+          clearInterval(interval);
+          btn.style.display = 'block';
+        }
+      }, 350);
+    }
+
+    function finishInstall() {
+      queue.forEach(id => {
+        const pkg = packages.find(p => p.id === id);
+        if (pkg) pkg.installed = true;
+      });
+      queue.clear();
+      document.getElementById('terminal').classList.remove('open');
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
